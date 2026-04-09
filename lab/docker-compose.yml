@@ -1,0 +1,35 @@
+services:
+  controller:
+    build:
+      context: .
+      dockerfile: Dockerfile.controller
+    container_name: ansible-controller
+    volumes:
+      - ../ansible-fleet:/ansible
+    networks:
+      - ansible-lab
+    depends_on:
+      - worker-1
+      - worker-2
+
+  worker-1:
+    build:
+      context: .
+      dockerfile: Dockerfile.target
+    container_name: worker-1
+    hostname: worker-1
+    networks:
+      - ansible-lab
+
+  worker-2:
+    build:
+      context: .
+      dockerfile: Dockerfile.target
+    container_name: worker-2
+    hostname: worker-2
+    networks:
+      - ansible-lab
+
+networks:
+  ansible-lab:
+    driver: bridge

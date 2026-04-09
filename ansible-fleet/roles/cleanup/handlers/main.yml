@@ -1,0 +1,12 @@
+---
+- name: reload systemd
+  ansible.builtin.command:
+    cmd: systemctl daemon-reload
+  when: ansible_virtualization_type != "docker"
+  changed_when: true
+
+- name: restart cleanup timer
+  ansible.builtin.service:
+    name: cleanup-workspaces.timer
+    state: restarted
+  when: ansible_virtualization_type != "docker"

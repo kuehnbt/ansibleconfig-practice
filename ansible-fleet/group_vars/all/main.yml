@@ -1,0 +1,25 @@
+---
+# Shared variables for all environments
+
+builder_user: builder
+builder_shell: /bin/bash
+
+required_packages:
+  - git
+  - build-essential
+  - python3-pip
+  - docker.io
+  - jq
+  - unzip
+
+swap_file_path: /swapfile
+swap_size_mb: 20480
+
+ssh_port: 2222
+
+cleanup_script_path: /usr/local/bin/cleanup-workspaces.sh
+cleanup_schedule_hour: "03"
+cleanup_schedule_minute: "15"
+
+node_exporter_version: "1.7.0"
+node_exporter_port: 9100

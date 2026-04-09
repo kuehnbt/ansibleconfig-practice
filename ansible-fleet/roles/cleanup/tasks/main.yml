@@ -1,0 +1,31 @@
+---
+- name: Deploy cleanup script
+  ansible.builtin.template:
+    src: cleanup-workspaces.sh.j2
+    dest: "{{ cleanup_script_path }}"
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy cleanup systemd service
+  ansible.builtin.template:
+    src: cleanup-workspaces.service.j2
+    dest: /etc/systemd/system/cleanup-workspaces.service
+    mode: "0644"
+  notify: reload systemd
+
+- name: Deploy cleanup systemd timer
+  ansible.builtin.template:
+    src: cleanup-workspaces.timer.j2
+    dest: /etc/systemd/system/cleanup-workspaces.timer
+    mode: "0644"
+  notify:
+    - reload systemd
+    - restart cleanup timer
+
+- name: Enable cleanup timer
+  ansible.builtin.service:
+    name: cleanup-workspaces.timer
+    state: started
+    enabled: true
+  when: ansible_virtualization_type != "docker"

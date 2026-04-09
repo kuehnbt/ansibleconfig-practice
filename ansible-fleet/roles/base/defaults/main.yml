@@ -1,0 +1,13 @@
+---
+# Defaults for the base role. Override in group_vars or host_vars.
+builder_user: builder
+builder_shell: /bin/bash
+required_packages:
+  - git
+  - build-essential
+  - python3-pip
+  - docker.io
+  - jq
+  - unzip
+swap_file_path: /swapfile
+swap_size_mb: 20480

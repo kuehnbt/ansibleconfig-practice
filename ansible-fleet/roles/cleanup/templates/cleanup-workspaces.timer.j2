@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily workspace cleanup timer
+
+[Timer]
+OnCalendar=*-*-* {{ cleanup_schedule_hour }}:{{ cleanup_schedule_minute }}:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,11 @@
+---
+- name: Configure build workers
+  hosts: all
+  become: true
+
+  roles:
+    - base
+    - docker
+    - ssh-hardening
+    - monitoring
+    - cleanup

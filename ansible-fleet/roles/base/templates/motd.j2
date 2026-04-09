@@ -1,0 +1,6 @@
+========================================
+Host:        {{ inventory_hostname }}
+Environment: {{ env_name | default('unknown') }}
+Role:        {{ motd_role | default('build-worker') }}
+Managed by:  Ansible
+========================================

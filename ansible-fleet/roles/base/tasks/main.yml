@@ -1,0 +1,74 @@
+---
+# Base role: user, packages, swap, motd
+
+- name: Create builder user
+  ansible.builtin.user:
+    name: "{{ builder_user }}"
+    shell: "{{ builder_shell }}"
+    groups: sudo
+    append: true
+    create_home: true
+
+- name: Add builder SSH key
+  ansible.posix.authorized_key:
+    user: "{{ builder_user }}"
+    key: "{{ builder_ssh_public_key }}"
+    state: present
+  when: builder_ssh_public_key is defined
+
+- name: Install required packages
+  ansible.builtin.apt:
+    name: "{{ required_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Check if swap file exists
+  ansible.builtin.stat:
+    path: "{{ swap_file_path }}"
+  register: swap_check
+
+- name: Create swap file
+  ansible.builtin.command:
+    cmd: "dd if=/dev/zero of={{ swap_file_path }} bs=1M count={{ swap_size_mb }}"
+    creates: "{{ swap_file_path }}"
+  when:
+    - not swap_check.stat.exists
+    - ansible_virtualization_type != "docker"
+
+- name: Set swap file permissions
+  ansible.builtin.file:
+    path: "{{ swap_file_path }}"
+    mode: "0600"
+    owner: root
+    group: root
+  when: ansible_virtualization_type != "docker"
+
+- name: Format swap file
+  ansible.builtin.command:
+    cmd: "mkswap {{ swap_file_path }}"
+  when:
+    - not swap_check.stat.exists
+    - ansible_virtualization_type != "docker"
+  changed_when: not swap_check.stat.exists
+
+- name: Enable swap file
+  ansible.builtin.command:
+    cmd: "swapon {{ swap_file_path }}"
+  when:
+    - not swap_check.stat.exists
+    - ansible_virtualization_type != "docker"
+  changed_when: not swap_check.stat.exists
+
+- name: Add swap to fstab
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    line: "{{ swap_file_path }} none swap sw 0 0"
+    state: present
+  when: ansible_virtualization_type != "docker"
+
+- name: Deploy motd
+  ansible.builtin.template:
+    src: motd.j2
+    dest: /etc/motd
+    mode: "0644"

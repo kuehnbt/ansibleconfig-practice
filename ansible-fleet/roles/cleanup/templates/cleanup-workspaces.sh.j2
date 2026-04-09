@@ -1,0 +1,15 @@
+#!/bin/bash
+# Managed by Ansible
+# Cleans up old build workspaces for the builder user
+
+set -euo pipefail
+
+WORKSPACE_DIR="/home/{{ builder_user }}/workspaces"
+MAX_AGE_DAYS=7
+
+if [ -d "$WORKSPACE_DIR" ]; then
+    find "$WORKSPACE_DIR" -mindepth 1 -maxdepth 1 -type d -mtime +${MAX_AGE_DAYS} -exec rm -rf {} +
+    echo "$(date -Is) cleanup complete"
+else
+    echo "$(date -Is) $WORKSPACE_DIR does not exist, skipping"
+fi

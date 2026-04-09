@@ -1,0 +1,3 @@
+---
+env_name: staging
+motd_role: "build-worker (staging)"
